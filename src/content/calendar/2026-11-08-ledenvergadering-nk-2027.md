@@ -20,8 +20,8 @@ Tijd voor de ledenvergadering! Op **8 november om 18:00** komen we samen bij Thi
 
 # Agenda
 
-* Financieel jaar overzicht 2025, en 2026 tot nu toe
-* Kosten
+* Opening
+* Financieel overzicht
 * NK 2026
 * NK 2027
 * Open forum
