@@ -1327,5 +1327,13 @@
     ],
     "slug": "jeroen-wullems",
     "land": "NL"
+  },
+  {
+    "id": 135,
+    "naam": "Wisse",
+    "categorie": [
+      "Mannen"
+    ],
+    "slug": "wisse"
   }
 ]
