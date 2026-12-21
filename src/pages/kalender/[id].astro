@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { EventCard } from '../../components/nais/EventCard.jsx';
 import { getLatestReglement } from '../../lib/reglementen';
+import { optimize, heroImage } from '../../lib/images.js';
 
 export async function getStaticPaths() {
   const posts = await getCollection('calendar');
@@ -12,7 +13,9 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 
-const imageSrc = typeof post.data.image === 'string' ? post.data.image : post.data.image?.src ?? '';
+const hero = post.data.image ? await heroImage(post.data.image) : null;
+// Social cards: a 1200px JPEG is what Facebook/WhatsApp/etc. expect
+const ogImage = await optimize(post.data.image, 1200, 'jpg');
 
 const dateStr = post.data.dateLabel ?? post.data.date.toLocaleDateString('nl-NL', {
   weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
@@ -37,18 +40,22 @@ const related = allPosts
     return b.data.date.getTime() - a.data.date.getTime();
   })
   .slice(0, 3);
+const relatedImages = await Promise.all(related.map(e => optimize(e.data.image, 800)));
 ---
 
-<Layout title={`${post.data.title} - NAIS`} active="Kalender" description={post.data.description ?? `${post.data.title}, ${dateStr}${city ? ` in ${city}` : ''}. Meer info op de NAIS kalender.`} image={imageSrc || undefined} type="article">
+<Layout title={`${post.data.title} - NAIS`} active="Kalender" description={post.data.description ?? `${post.data.title}, ${dateStr}${city ? ` in ${city}` : ''}. Meer info op de NAIS kalender.`} image={ogImage || undefined} type="article">
 
   {/* ── EVENT HERO ── */}
   <section
     data-theme="asphalt"
     style="position:relative;min-height:520px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:var(--asphalt);"
   >
-    {imageSrc && (
+    {hero && (
       <img
-        src={imageSrc}
+        src={hero.src}
+        srcset={hero.srcset}
+        sizes="100vw"
+        fetchpriority="high"
         alt=""
         style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;opacity:0.65;filter:contrast(1.05) saturate(0.8);"
       />
@@ -166,8 +173,8 @@ const related = allPosts
           <a href="/kalender" style="font-family:var(--font-sans);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.04em;color:var(--accent-text);text-decoration:none;">Alle events →</a>
         </div>
         <div class="event-related-grid">
-          {related.map(e => {
-            const img = typeof e.data.image === 'string' ? e.data.image : e.data.image?.src ?? '';
+          {related.map((e, i) => {
+            const img = relatedImages[i];
             const eDateStr = e.data.dateLabel ?? e.data.date.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: '2-digit' }).replace(/\//g, '.');
             const eCity = e.data.tags.find((t: string) => !metaTags.includes(t)) ?? '';
             const eTags = e.data.tags.filter((t: string) => t.toLowerCase() !== 'uitgelicht').slice(0, 3);

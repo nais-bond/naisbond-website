@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
-import { getImage } from 'astro:assets';
+import { optimize, heroImage } from '../lib/images.js';
 import { HomepageAgenda } from '../components/HomepageAgenda.jsx';
 import { HomepageLessen } from '../components/HomepageLessen.jsx';
 import { NextMatch } from '../components/nais/NextMatch.jsx';
@@ -27,9 +27,6 @@ const isFeatured = e => e.data.tags.some(t => t.toLowerCase() === 'uitgelicht');
 const agendaPool = [...upcoming.slice(0, 3), ...past].slice(0, 6);
 const featuredEvent = agendaPool.find(isFeatured);
 const agendaOrdered = featuredEvent ? [featuredEvent, ...agendaPool.filter(e => e !== featuredEvent)] : agendaPool;
-// Resize/convert event photos at build time; the originals are multi-MB JPEGs
-const optimize = async (img, width) =>
-  !img ? '' : typeof img === 'string' ? img : (await getImage({ src: img, width, format: 'webp' })).src;
 const agendaEvents = await Promise.all(agendaOrdered.map(async (e, i) => ({
   image: await optimize(e.data.image, i === 0 ? 1200 : 800),
   title: e.data.title,
@@ -59,7 +56,7 @@ const resultEvent = allEvents.find(e => e.id.startsWith(`${resultYear}-`) && e.i
 const resultImg = await optimize(resultEvent?.data.image ?? nkImg, 1000);
 
 // Hero: responsive WebP instead of the 6.7 MB original
-const hero = await getImage({ src: heroImg, widths: [640, 960, 1280, 1920, 2560], sizes: '100vw', format: 'webp' });
+const hero = await heroImage(heroImg);
 const resultDate = latestResult?.data.date.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
 
 // Lessen data — all schools, random 4 picked client-side
@@ -86,7 +83,7 @@ const SCHOOLS = lessenData
   >
     <img
       src={hero.src}
-      srcset={hero.srcSet.attribute}
+      srcset={hero.srcset}
       sizes="100vw"
       alt=""
       width={heroImg.width}

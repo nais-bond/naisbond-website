@@ -2,20 +2,21 @@
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { KalenderList } from '../components/KalenderList.jsx';
+import { optimize } from '../lib/images.js';
 
 const posts = await getCollection('calendar');
 const sorted = posts
   .filter(p => !p.data.draft)
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-const events = sorted.map(e => ({
-  image: typeof e.data.image === 'string' ? e.data.image : e.data.image?.src || '',
+const events = await Promise.all(sorted.map(async e => ({
+  image: await optimize(e.data.image, 800),
   title: e.data.title,
   date: e.data.dateLabel ?? e.data.date.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: '2-digit' }).replace(/\//g, '.'),
   city: e.data.tags.find((t: string) => !['Contest','Demo','uitgelicht','Uitgelicht'].includes(t)) ?? '',
   tags: e.data.tags.filter((t: string) => t.toLowerCase() !== 'uitgelicht').slice(0, 4),
   href: `/kalender/${e.id}`,
-}));
+})));
 
 // Collect unique meaningful tags (skip uitgelicht) sorted by frequency
 const tagCounts: Record<string, number> = {};
