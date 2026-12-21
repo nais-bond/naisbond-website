@@ -2,6 +2,9 @@
 import '../styles/global.css'
 import { SiteHeader } from '../components/nais/SiteHeader.jsx'
 import { getCollection } from 'astro:content';
+// Preload the two above-the-fold fonts so the swap doesn't shift the hero (CLS)
+import antonUrl from '@fontsource/anton/files/anton-latin-400-normal.woff2?url';
+import archivoUrl from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
 
 const {
   title = 'NAIS bond',
@@ -36,6 +39,8 @@ const FOOTER_COLS = [
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href={antonUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -73,7 +78,7 @@ const FOOTER_COLS = [
       <div class="nais-container">
         <div class="nais-footer-grid">
           <div>
-            <img src="/logos/nais-logo-bone.svg" alt="NAIS" style="height:48px;margin-bottom:var(--space-4);" />
+            <img src="/logos/nais-logo-bone.svg" alt="NAIS" width="80" height="48" style="height:48px;width:auto;margin-bottom:var(--space-4);" />
             <p style="font-family:var(--font-sans);color:var(--concrete-300);max-width:30ch;margin:0;line-height:1.5;">
               De NAIS vertegenwoordigt alle Nederlandse agressieve inline skaters.
             </p>

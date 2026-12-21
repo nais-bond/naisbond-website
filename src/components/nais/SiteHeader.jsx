@@ -144,7 +144,7 @@ export function SiteHeader({
         {...rest}
       >
         <a href="/" style={{ display: "flex", alignItems: "center", flex: "none" }}>
-          <img src={logo} alt="NAIS" style={{ height: "34px", width: "auto", display: "block" }} />
+          <img src={logo} alt="NAIS" width="56" height="34" style={{ height: "34px", width: "auto", display: "block" }} />
         </a>
 
         {/* Desktop nav */}
