@@ -52,6 +52,8 @@ export function EventCard({
         <img
           src={image}
           alt=""
+          loading="lazy"
+          decoding="async"
           style={{
             position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover",
             transform: hover ? "scale(1.04)" : "scale(1)",
