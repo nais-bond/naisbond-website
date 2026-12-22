@@ -37,6 +37,8 @@ export function KalenderList({ events = [], allTags = [] }) {
           <EventCard
             key={e.href}
             image={e.image}
+            srcSet={e.srcSet}
+            sizes="(max-width: 632px) calc(100vw - 48px), 432px"
             title={e.title}
             date={e.date}
             city={e.city}

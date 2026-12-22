@@ -8,6 +8,8 @@ import { Badge } from "./Badge.jsx";
  */
 export function EventCard({
   image,
+  srcSet,
+  sizes,
   title,
   date,
   city,
@@ -50,6 +52,8 @@ export function EventCard({
     >
       {image && (
         <img
+          srcSet={srcSet}
+          sizes={sizes}
           src={image}
           alt=""
           loading="lazy"

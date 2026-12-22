@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { EventCard } from '../../components/nais/EventCard.jsx';
 import { getLatestReglement } from '../../lib/reglementen';
-import { optimize, heroImage } from '../../lib/images.js';
+import { optimize, cardImage, heroImage } from '../../lib/images.js';
 
 export async function getStaticPaths() {
   const posts = await getCollection('calendar');
@@ -40,7 +40,7 @@ const related = allPosts
     return b.data.date.getTime() - a.data.date.getTime();
   })
   .slice(0, 3);
-const relatedImages = await Promise.all(related.map(e => optimize(e.data.image, 800)));
+const relatedImages = await Promise.all(related.map(e => cardImage(e.data.image)));
 ---
 
 <Layout title={`${post.data.title} - NAIS`} active="Kalender" description={post.data.description ?? `${post.data.title}, ${dateStr}${city ? ` in ${city}` : ''}. Meer info op de NAIS kalender.`} image={ogImage || undefined} type="article">
@@ -180,7 +180,9 @@ const relatedImages = await Promise.all(related.map(e => optimize(e.data.image, 
             const eTags = e.data.tags.filter((t: string) => t.toLowerCase() !== 'uitgelicht').slice(0, 3);
             return (
               <EventCard
-                image={img}
+                image={img.src}
+                srcSet={img.srcset}
+                sizes="(max-width: 700px) calc(100vw - 48px), (max-width: 1328px) 33vw, 420px"
                 title={e.data.title}
                 date={eDateStr}
                 city={eCity}
