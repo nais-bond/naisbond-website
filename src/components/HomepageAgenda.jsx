@@ -15,6 +15,11 @@ const css = `
   }
 `;
 
+// Rendered card widths, matching the grid above.
+const PHONE = "(max-width: 700px) calc(100vw - 48px)";
+const SIZES_FEATURED = `${PHONE}, (max-width: 1328px) 66vw, 840px`;
+const SIZES_CARD = `${PHONE}, (max-width: 1328px) 33vw, 420px`;
+
 export function HomepageAgenda({ events = [] }) {
   const [featured, ...rest] = events;
 
@@ -39,6 +44,7 @@ export function HomepageAgenda({ events = [] }) {
               {featured && (
                 <EventCard
                   {...featured}
+                  sizes={SIZES_FEATURED}
                   featured
                   fill
                   badge={
@@ -52,14 +58,14 @@ export function HomepageAgenda({ events = [] }) {
               )}
               <div className="agenda-stack">
                 {rest.slice(0, 2).map((e, i) => (
-                  <EventCard key={i} fill {...e} />
+                  <EventCard key={i} fill sizes={SIZES_CARD} {...e} />
                 ))}
               </div>
             </div>
             {rest.length > 2 && (
               <div className="agenda-bottom">
                 {rest.slice(2, 5).map((e, i) => (
-                  <EventCard key={i} fill {...e} />
+                  <EventCard key={i} fill sizes={SIZES_CARD} {...e} />
                 ))}
               </div>
             )}

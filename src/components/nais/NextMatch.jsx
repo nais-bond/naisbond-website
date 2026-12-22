@@ -25,14 +25,12 @@ export function NextMatch({
   style,
   ...rest
 }) {
-  const [hover, setHover] = React.useState(false);
   const meta = [date, venue].filter(Boolean).join(", ");
 
   return (
     <a
       href={href}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
+      className="nais-nextmatch"
       style={{
         display: "flex",
         alignItems: "center",
@@ -70,19 +68,18 @@ export function NextMatch({
       </span>
 
       {/* go action */}
-      <span style={{
+      <span className="nais-nextmatch-cta" style={{
         display: "inline-flex", alignItems: "center", gap: "7px", flex: "none",
         fontFamily: "var(--font-sans)", fontWeight: 700, fontSize: "13px",
         textTransform: "uppercase", letterSpacing: "0.04em",
         color: "var(--nm-fg)",
-        borderBottom: `2px solid ${hover ? "var(--accent-text)" : "var(--nm-fg)"}`,
         paddingBottom: "2px",
         transition: "color var(--dur-fast) var(--ease-snap), border-color var(--dur-fast) var(--ease-snap)",
       }}>
         {cta}{ARROW}
       </span>
 
-      <style>{"@keyframes nais-pulse{0%,49%{opacity:1}50%,100%{opacity:.25}}"}</style>
+      <style>{".nais-nextmatch-cta{border-bottom:2px solid var(--nm-fg)}.nais-nextmatch:hover .nais-nextmatch-cta{border-bottom-color:var(--accent-text)}@keyframes nais-pulse{0%,49%{opacity:1}50%,100%{opacity:.25}}"}</style>
     </a>
   );
 }

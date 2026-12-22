@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
-import { optimize, heroImage } from '../lib/images.js';
+import { cardImage, heroImage } from '../lib/images.js';
 import { HomepageAgenda } from '../components/HomepageAgenda.jsx';
 import { HomepageLessen } from '../components/HomepageLessen.jsx';
 import { NextMatch } from '../components/nais/NextMatch.jsx';
@@ -27,15 +27,19 @@ const isFeatured = e => e.data.tags.some(t => t.toLowerCase() === 'uitgelicht');
 const agendaPool = [...upcoming.slice(0, 3), ...past].slice(0, 6);
 const featuredEvent = agendaPool.find(isFeatured);
 const agendaOrdered = featuredEvent ? [featuredEvent, ...agendaPool.filter(e => e !== featuredEvent)] : agendaPool;
-const agendaEvents = await Promise.all(agendaOrdered.map(async (e, i) => ({
-  image: await optimize(e.data.image, i === 0 ? 1200 : 800),
-  title: e.data.title,
-  date: e.data.dateLabel ?? e.data.date.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: '2-digit' }).replace(/\//g, '.'),
-  city: e.data.tags.find(t => !['Contest','Demo','uitgelicht','uitgelicht'].includes(t)) ?? '',
-  tags: e.data.tags.filter(t => t.toLowerCase() !== 'uitgelicht').slice(0, 3),
-  href: `/kalender/${e.id}`,
-  uitgelicht: e.data.tags.map(t=>t.toLowerCase()).includes('uitgelicht'),
-})));
+const agendaEvents = await Promise.all(agendaOrdered.map(async e => {
+  const { src: image, srcset: srcSet } = await cardImage(e.data.image);
+  return {
+    image,
+    srcSet,
+    title: e.data.title,
+    date: e.data.dateLabel ?? e.data.date.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: '2-digit' }).replace(/\//g, '.'),
+    city: e.data.tags.find(t => !['Contest','Demo','uitgelicht','uitgelicht'].includes(t)) ?? '',
+    tags: e.data.tags.filter(t => t.toLowerCase() !== 'uitgelicht').slice(0, 3),
+    href: `/kalender/${e.id}`,
+    uitgelicht: e.data.tags.map(t=>t.toLowerCase()).includes('uitgelicht'),
+  };
+}));
 
 const nextTitle = nextEvent?.data.title ?? 'Vondelcup 2026';
 const nextDate = nextEvent
@@ -53,7 +57,7 @@ const resultWords = latestResult?.id.split('-') ?? [];
 const resultYear = resultWords.at(-1);
 const resultName = resultWords.slice(0, -1).join('-');
 const resultEvent = allEvents.find(e => e.id.startsWith(`${resultYear}-`) && e.id.endsWith(`-${resultName}`));
-const resultImg = await optimize(resultEvent?.data.image ?? nkImg, 1000);
+const resultImg = await cardImage(resultEvent?.data.image ?? nkImg);
 
 // Hero: responsive WebP instead of the 6.7 MB original
 const hero = await heroImage(heroImg);
@@ -118,12 +122,11 @@ const SCHOOLS = lessenData
       href={nextHref}
       cta="Bekijk"
       style={{ position: 'relative', background: 'rgba(17,17,17,.55)', backdropFilter: 'blur(10px)' }}
-      client:load
     />
   </section>
 
   {/* ── AGENDA (React island) ────────────────────── */}
-  <HomepageAgenda events={agendaEvents} client:load />
+  <HomepageAgenda events={agendaEvents} client:visible />
 
   {/* ── LESSON STRIP ────────────────────────────────────────── */}
   <section id="lessen" data-theme="asphalt" style="background:var(--asphalt);color:var(--bone);padding:var(--space-9) var(--space-6);">
@@ -136,7 +139,7 @@ const SCHOOLS = lessenData
           Vind een les →
         </a>
       </div>
-      <HomepageLessen schools={SCHOOLS} client:load />
+      <HomepageLessen schools={SCHOOLS} client:idle />
     </div>
   </section>
 
@@ -154,7 +157,7 @@ const SCHOOLS = lessenData
           </a>
         </div>
         <div style="position:relative;aspect-ratio:4/3;border-radius:var(--radius-md);overflow:hidden;">
-          <img src={resultImg} alt={latestResult.data.title} loading="lazy" style="width:100%;height:100%;object-fit:cover;" />
+          <img src={resultImg.src} srcset={resultImg.srcset} sizes="(max-width: 700px) calc(100vw - 48px), (max-width: 1328px) 50vw, 616px" alt={latestResult.data.title} loading="lazy" style="width:100%;height:100%;object-fit:cover;" />
         </div>
       </div>
     </section>
